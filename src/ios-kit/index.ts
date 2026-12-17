@@ -20,10 +20,14 @@ export {
 } from "./runtime";
 export {
   attachIosDialogGesture,
+  attachIosSheetGesture,
   attachIosTopDrawerGesture,
   releaseDialogStageState,
+  releaseSheetStageState,
   setDialogStageOpenState,
+  setSheetStageOpenState,
   type IosDialogGestureOptions,
+  type IosSheetGestureOptions,
 } from "./sheet-gesture";
 export { IosPressable } from "./IosPressable";
 export { IosSegmented, type SegmentedOption, type SegmentedOption as IosSegmentOption } from "./IosSegmented";

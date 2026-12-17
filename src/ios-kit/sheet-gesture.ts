@@ -25,11 +25,13 @@
 import { triggerIosHaptic } from "./haptics";
 import { appleRubberBand, PointerVelocityTracker, SPRING_PRESETS, SpringValue } from "./spring";
 
-const NON_DRAG_INPUT_SELECTOR = 'input, textarea, select, [contenteditable="true"], [data-ios-sheet-drag="off"]';
+const NON_DRAG_INPUT_SELECTOR =
+  'input, textarea, select, button.jensen-sheet__close, button.swap-token-picker__close, button.jensen-stock-route__close, [contenteditable="true"], [data-ios-sheet-drag="off"]';
 
 /** Reference-counted map of open mobile sheets -> progress [0..1] so stacked/handoff sheets never fight over `#jensen-main`. */
 const activeStageProgress = new Map<HTMLElement, number>();
 const stageSprings = new WeakMap<HTMLElement, SpringValue>();
+const sheetResetCallbacks = new WeakMap<HTMLElement, () => void>();
 
 function prefersReducedMotion(): boolean {
   return (
@@ -65,46 +67,52 @@ function applyMainStageRecession(): void {
   mainEl.style.borderRadius = `${radius.toFixed(1)}px ${radius.toFixed(1)}px 0 0`;
 }
 
-export function setDialogStageOpenState(dialog: HTMLDialogElement, isOpen: boolean, mobileMaxWidth = 720): void {
+export function setSheetStageOpenState(sheet: HTMLElement, isOpen: boolean, mobileMaxWidth = 720): void {
   if (typeof window === "undefined") return;
-  const isMobileSheet = window.innerWidth <= mobileMaxWidth && dialog.dataset.fallback !== "true";
+  const isMobileSheet = window.innerWidth <= mobileMaxWidth && sheet.dataset.fallback !== "true";
 
-  if (!isOpen) {
-    dialog.style.removeProperty("--ios-scrim");
+  if (isOpen) {
+    sheetResetCallbacks.get(sheet)?.();
+  } else {
+    sheet.style.removeProperty("--ios-scrim");
   }
 
-  let spring = stageSprings.get(dialog);
+  let spring = stageSprings.get(sheet);
   if (!spring) {
     spring = new SpringValue(0, SPRING_PRESETS.jensenOptimal);
     spring.subscribe(val => {
       if (val <= 0.002 && !spring!.isAnimating()) {
-        activeStageProgress.delete(dialog);
+        activeStageProgress.delete(sheet);
       } else {
-        activeStageProgress.set(dialog, Math.max(0, Math.min(1, val)));
+        activeStageProgress.set(sheet, Math.max(0, Math.min(1, val)));
       }
       applyMainStageRecession();
     });
-    stageSprings.set(dialog, spring);
+    stageSprings.set(sheet, spring);
   }
 
   if (isOpen && isMobileSheet && !prefersReducedMotion()) {
     spring.to(1);
   } else {
     spring.to(0, undefined, () => {
-      activeStageProgress.delete(dialog);
+      activeStageProgress.delete(sheet);
       applyMainStageRecession();
     });
   }
 }
 
-export function releaseDialogStageState(dialog: HTMLDialogElement): void {
-  const spring = stageSprings.get(dialog);
+export const setDialogStageOpenState = setSheetStageOpenState;
+
+export function releaseSheetStageState(sheet: HTMLElement): void {
+  const spring = stageSprings.get(sheet);
   spring?.destroy();
-  stageSprings.delete(dialog);
-  activeStageProgress.delete(dialog);
-  dialog.style.removeProperty("--ios-scrim");
+  stageSprings.delete(sheet);
+  activeStageProgress.delete(sheet);
+  sheet.style.removeProperty("--ios-scrim");
   applyMainStageRecession();
 }
+
+export const releaseDialogStageState = releaseSheetStageState;
 
 function canHandOffVerticalPullDown(target: Element | null, boundary: HTMLElement): boolean {
   let node: HTMLElement | null = target instanceof HTMLElement ? target : null;
@@ -121,22 +129,42 @@ function canHandOffVerticalPullDown(target: Element | null, boundary: HTMLElemen
   return boundary.scrollTop <= 0.5;
 }
 
-export interface IosDialogGestureOptions {
-  readonly dialog: HTMLDialogElement;
+export interface IosSheetGestureOptions {
+  readonly sheet?: HTMLElement;
+  readonly dialog?: HTMLDialogElement;
+  readonly scrimHost?: HTMLElement | null;
+  readonly isOpen?: () => boolean;
   readonly mobileMaxWidth?: number;
   readonly desktopSideDrawer?: boolean;
   readonly headerSelector?: string;
   readonly onRequestClose: () => void;
 }
 
-export function attachIosDialogGesture(options: IosDialogGestureOptions): () => void {
+export type IosDialogGestureOptions = IosSheetGestureOptions;
+
+export function attachIosSheetGesture(options: IosSheetGestureOptions): () => void {
+  const sheet = options.sheet ?? options.dialog;
+  if (!sheet) return () => {};
   const {
-    dialog,
+    scrimHost,
+    isOpen,
     mobileMaxWidth = 720,
     desktopSideDrawer = true,
-    headerSelector = ".jensen-sheet__grabber-zone, .jensen-sheet__heading, .jensen-stock-route__grabber, .modal .eyebrow",
+    headerSelector = ".jensen-sheet__grabber-zone, .jensen-sheet__heading, .jensen-stock-route__grabber, .swap-token-picker__grabber-zone, .swap-token-picker__head, .modal .eyebrow",
     onRequestClose,
   } = options;
+
+  const isSheetOpen = (): boolean => {
+    if (isOpen) return isOpen();
+    if (sheet instanceof HTMLDialogElement) return sheet.open;
+    return sheet.dataset.motion !== "closing";
+  };
+
+  const setScrimProgress = (value: string | null) => {
+    const host = scrimHost ?? sheet;
+    if (value === null) host.style.removeProperty("--ios-scrim");
+    else host.style.setProperty("--ios-scrim", value);
+  };
 
   const velocityTracker = new PointerVelocityTracker();
   const snapSpring = new SpringValue(0, SPRING_PRESETS.jensenOptimal);
@@ -155,16 +183,16 @@ export function attachIosDialogGesture(options: IosDialogGestureOptions): () => 
 
   const resetDialogInlineDragStyles = () => {
     flightState = "idle";
-    delete dialog.dataset.iosDragging;
-    dialog.style.transition = "";
-    dialog.style.transform = "";
-    dialog.style.removeProperty("--ios-scrim");
+    delete sheet.dataset.iosDragging;
+    sheet.style.transition = "";
+    sheet.style.transform = "";
+    setScrimProgress(null);
   };
 
   const releaseCapture = (id: number | null) => {
     if (hasCapture && id !== null) {
       try {
-        dialog.releasePointerCapture?.(id);
+        sheet.releasePointerCapture?.(id);
       } catch {
         /* ignore */
       }
@@ -174,21 +202,21 @@ export function attachIosDialogGesture(options: IosDialogGestureOptions): () => 
 
   const applyDragOffset = (offsetPx: number) => {
     const progress = Math.max(0, Math.min(1, 1 - Math.max(0, offsetPx) / Math.max(180, sheetSpanPx)));
-    dialog.style.setProperty("--ios-scrim", progress.toFixed(3));
+    setScrimProgress(progress.toFixed(3));
 
     if (activeAxis === "y") {
-      dialog.style.transform = Math.abs(offsetPx) <= 0.15 ? "" : `translate3d(0, ${offsetPx.toFixed(2)}px, 0)`;
-      if (window.innerWidth <= mobileMaxWidth && dialog.dataset.fallback !== "true") {
-        const stageSpring = stageSprings.get(dialog);
+      sheet.style.transform = Math.abs(offsetPx) <= 0.15 ? "" : `translate3d(0, ${offsetPx.toFixed(2)}px, 0)`;
+      if (window.innerWidth <= mobileMaxWidth && sheet.dataset.fallback !== "true") {
+        const stageSpring = stageSprings.get(sheet);
         if (stageSpring) {
           stageSpring.setImmediate(progress);
         } else {
-          activeStageProgress.set(dialog, progress);
+          activeStageProgress.set(sheet, progress);
           applyMainStageRecession();
         }
       }
     } else {
-      dialog.style.transform = Math.abs(offsetPx) <= 0.15 ? "" : `translate3d(${offsetPx.toFixed(2)}px, 0, 0)`;
+      sheet.style.transform = Math.abs(offsetPx) <= 0.15 ? "" : `translate3d(${offsetPx.toFixed(2)}px, 0, 0)`;
     }
   };
 
@@ -202,6 +230,7 @@ export function attachIosDialogGesture(options: IosDialogGestureOptions): () => 
     snapSpring.stop();
     resetDialogInlineDragStyles();
   };
+  sheetResetCallbacks.set(sheet, onDialogCloseCleanup);
 
   const onClickCapture = (event: MouseEvent) => {
     if (suppressClickUntil > 0 && performance.now() <= suppressClickUntil) {
@@ -214,11 +243,11 @@ export function attachIosDialogGesture(options: IosDialogGestureOptions): () => 
   };
 
   const onPointerDown = (event: PointerEvent) => {
-    if (!dialog.open || prefersReducedMotion() || flightState === "dismissing") return;
+    if (!isSheetOpen() || prefersReducedMotion() || flightState === "dismissing") return;
     if (event.pointerType === "mouse" && event.button !== 0) return;
 
     const target = event.target instanceof Element ? event.target : null;
-    if (!target || target === dialog) return;
+    if (!target || (sheet instanceof HTMLDialogElement && target === sheet)) return;
     if (target.closest(NON_DRAG_INPUT_SELECTOR)) return;
 
     const isMobile = window.innerWidth <= mobileMaxWidth;
@@ -236,7 +265,7 @@ export function attachIosDialogGesture(options: IosDialogGestureOptions): () => 
     startTarget = target;
     dragMode = "none";
     activeAxis = isMobile ? "y" : "x";
-    const rect = dialog.getBoundingClientRect();
+    const rect = sheet.getBoundingClientRect();
     sheetSpanPx = isMobile ? Math.max(220, rect.height || 420) : Math.max(240, rect.width || 400);
     velocityTracker.reset();
     velocityTracker.addSample(event.clientX, event.clientY);
@@ -261,7 +290,7 @@ export function attachIosDialogGesture(options: IosDialogGestureOptions): () => 
           dragMode = "aborted";
           return;
         }
-        if (dy > 0 && !startedInHeader && !canHandOffVerticalPullDown(startTarget, dialog)) {
+        if (dy > 0 && !startedInHeader && !canHandOffVerticalPullDown(startTarget, sheet)) {
           dragMode = "aborted";
           return;
         }
@@ -279,10 +308,10 @@ export function attachIosDialogGesture(options: IosDialogGestureOptions): () => 
         dragMode = "horizontal";
       }
 
-      dialog.dataset.iosDragging = "true";
-      dialog.style.transition = "none";
+      sheet.dataset.iosDragging = "true";
+      sheet.style.transition = "none";
       try {
-        dialog.setPointerCapture?.(event.pointerId);
+        sheet.setPointerCapture?.(event.pointerId);
         hasCapture = true;
       } catch {
         /* ignore synthetic pointer events */
@@ -307,7 +336,7 @@ export function attachIosDialogGesture(options: IosDialogGestureOptions): () => 
 
     if (mode !== "vertical" && mode !== "horizontal") return;
 
-    // Prevent accidental click on underlying button inside dialog that moved 1:1 with the sheet
+    // Prevent accidental click on underlying button inside sheet that moved 1:1 with the sheet
     suppressClickUntil = performance.now() + 200;
 
     const { vx, vy } = velocityTracker.getVelocity();
@@ -320,17 +349,15 @@ export function attachIosDialogGesture(options: IosDialogGestureOptions): () => 
       (currentOffset > 20 && axisVel > 480) ||
       axisVel > 780;
 
-    delete dialog.dataset.iosDragging;
+    delete sheet.dataset.iosDragging;
 
     if (shouldDismiss) {
       triggerIosHaptic("light");
       flightState = "dismissing";
-      setDialogStageOpenState(dialog, false, mobileMaxWidth);
+      setSheetStageOpenState(sheet, false, mobileMaxWidth);
       snapSpring.setImmediate(Math.max(0, currentOffset));
-      // Preserve real finger flick velocity all the way off-screen while React closes the dialog
-      snapSpring.to(sheetSpanPx + 40, Math.max(axisVel, 460), () => {
-        resetDialogInlineDragStyles();
-      });
+      // Preserve real finger flick velocity all the way off-screen while React closes/unmounts the sheet
+      snapSpring.to(sheetSpanPx + 40, Math.max(axisVel, 460));
       onRequestClose();
       return;
     }
@@ -339,33 +366,36 @@ export function attachIosDialogGesture(options: IosDialogGestureOptions): () => 
     snapSpring.setImmediate(currentOffset);
     snapSpring.to(0, axisVel, () => {
       resetDialogInlineDragStyles();
-      if (dialog.open) {
-        setDialogStageOpenState(dialog, true, mobileMaxWidth);
+      if (isSheetOpen()) {
+        setSheetStageOpenState(sheet, true, mobileMaxWidth);
       }
     });
   };
 
-  dialog.addEventListener("pointerdown", onPointerDown);
-  dialog.addEventListener("click", onClickCapture, true);
-  dialog.addEventListener("close", onDialogCloseCleanup);
+  sheet.addEventListener("pointerdown", onPointerDown);
+  sheet.addEventListener("click", onClickCapture, true);
+  sheet.addEventListener("close", onDialogCloseCleanup);
   window.addEventListener("pointermove", onPointerMove, { passive: false });
   window.addEventListener("pointerup", finishGesture);
   window.addEventListener("pointercancel", finishGesture);
 
   return () => {
+    sheetResetCallbacks.delete(sheet);
     releaseCapture(pointerId);
     unsubscribeSnap();
     snapSpring.destroy();
-    releaseDialogStageState(dialog);
+    releaseSheetStageState(sheet);
     resetDialogInlineDragStyles();
-    dialog.removeEventListener("pointerdown", onPointerDown);
-    dialog.removeEventListener("click", onClickCapture, true);
-    dialog.removeEventListener("close", onDialogCloseCleanup);
+    sheet.removeEventListener("pointerdown", onPointerDown);
+    sheet.removeEventListener("click", onClickCapture, true);
+    sheet.removeEventListener("close", onDialogCloseCleanup);
     window.removeEventListener("pointermove", onPointerMove);
     window.removeEventListener("pointerup", finishGesture);
     window.removeEventListener("pointercancel", finishGesture);
   };
 }
+
+export const attachIosDialogGesture = attachIosSheetGesture;
 
 /**
  * Interactive upward drag / flick-up dismiss for the top-down header navigation panel (`.jensen-fullnav__panel`).
