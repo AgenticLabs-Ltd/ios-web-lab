@@ -1,0 +1,51 @@
+{
+  "name": "ios-web-lab",
+  "version": "1.0.0",
+  "description": "Zero-dependency 120Hz iOS 18 UIKit spring physics, gesture & physical iPhone Safari Taptic Engine runtime for mobile and desktop web browsers — built by JENSEN (AgenticLabs Ltd).",
+  "type": "module",
+  "license": "MIT",
+  "author": "AgenticLabs Ltd <https://jensen.meme>",
+  "homepage": "https://jensen.meme/ios-lab",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AgenticLabs-Ltd/ios-web-lab.git"
+  },
+  "bugs": {
+    "url": "https://github.com/AgenticLabs-Ltd/ios-web-lab/issues"
+  },
+  "keywords": [
+    "ios",
+    "ios-18",
+    "uikit",
+    "coreanimation",
+    "spring-physics",
+    "haptics",
+    "taptic-engine",
+    "safari",
+    "dynamic-island",
+    "bottom-sheet",
+    "segmented-control",
+    "react",
+    "typescript",
+    "mobile-web",
+    "120hz",
+    "promotion"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.0"
+  }
+}

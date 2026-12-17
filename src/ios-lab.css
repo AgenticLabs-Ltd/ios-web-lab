@@ -1,0 +1,968 @@
+﻿*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #090b08;
+  color: #f4f6ef;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", Inter, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.jik-lab-viewport button {
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+  background: none;
+  border: 0;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.jik-lab-viewport a {
+  color: inherit;
+  text-decoration: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+/* JENSEN Tactile iOS-for-Web Runtime Kit & /ios-lab Sandbox Styles */
+
+.jik-lab-viewport {
+  min-height: 100dvh;
+  background: #050705;
+  color: #f4f7ef;
+  padding-bottom: calc(48px + env(safe-area-inset-bottom));
+  -webkit-user-select: none;
+  user-select: none;
+  overflow-x: clip;
+}
+
+.jik-lab-stage {
+  min-height: 100dvh;
+  background:
+    radial-gradient(ellipse 85% 42% at 50% 0%, rgba(165, 223, 54, 0.11), transparent 72%),
+    linear-gradient(180deg, #0f130d 0%, #0b0e0a 100%);
+  transform-origin: 50% 12px;
+  will-change: transform, border-radius;
+  overflow-x: clip;
+  padding: calc(68px + env(safe-area-inset-top)) 0 40px;
+  box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.jik-lab-wrap {
+  width: min(560px, calc(100% - 28px));
+  margin-inline: auto;
+  display: grid;
+  gap: 16px;
+}
+
+/* Top Dynamic Island Live Activity Capsule */
+.jik-island-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  background: rgba(4, 6, 4, 0.42);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.jik-island-dock {
+  position: fixed;
+  top: calc(10px + env(safe-area-inset-top));
+  left: 0;
+  right: 0;
+  z-index: 135;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.jik-island {
+  position: relative;
+  width: 248px;
+  height: 40px;
+  border-radius: 20px;
+  background: rgba(14, 18, 12, 0.92);
+  -webkit-backdrop-filter: saturate(190%) blur(26px);
+  backdrop-filter: saturate(190%) blur(26px);
+  border: 1px solid rgba(178, 238, 68, 0.28);
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.22),
+    0 14px 36px rgba(0, 0, 0, 0.62),
+    0 0 0 1px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  will-change: width, height, border-radius, transform;
+}
+
+.jik-island:active {
+  cursor: grabbing;
+}
+
+.jik-island__compact {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  gap: 10px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.jik-island__live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #a5df36;
+  box-shadow: 0 0 10px #a5df36;
+  animation: jik-pulse 1.8s ease-in-out infinite;
+  flex: none;
+}
+
+@keyframes jik-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.78); opacity: 0.55; }
+}
+
+.jik-island__pair {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: #eef3e8;
+}
+
+.jik-island__pair em {
+  font-style: normal;
+  font-size: 11px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(165, 223, 54, 0.16);
+  color: #b7f348;
+  margin-left: 3px;
+}
+
+.jik-island__pnl {
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: #80ffba;
+}
+
+.jik-island.is-loss .jik-island__pnl {
+  color: #ff7b82;
+}
+
+.jik-island__expanded {
+  position: absolute;
+  inset: 0;
+  padding: 15px 16px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: 50% 0%;
+}
+
+.jik-island__exp-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.jik-island__eyebrow {
+  display: block;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  color: #93a385;
+}
+
+.jik-island__title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 3px;
+}
+
+.jik-island__title strong {
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: -0.025em;
+}
+
+.jik-island__lev-pill {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(165, 223, 54, 0.18);
+  color: #b7f348;
+}
+
+.jik-island__exp-pnl {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.jik-island__exp-pnl strong {
+  display: block;
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1.05;
+  color: #80ffba;
+}
+
+.jik-island__exp-pnl small {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #6fdca0;
+}
+
+.jik-island__telemetry {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: #9ba890;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.jik-island__telemetry strong {
+  color: #e8efe0;
+  font-variant-numeric: tabular-nums;
+}
+
+.jik-island__actions {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr 0.95fr;
+  gap: 7px;
+}
+
+.jik-lab-viewport .jik-island__btn {
+  min-height: 36px;
+  border-radius: 11px;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  border: 0;
+  cursor: pointer;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+
+.jik-lab-viewport .jik-island__btn--ghost {
+  background: rgba(255, 255, 255, 0.08);
+  color: #eef3e8;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.15);
+}
+
+.jik-lab-viewport .jik-island__btn--lime {
+  background: #a5df36;
+  color: #10150c;
+}
+
+.jik-island__grabber {
+  width: 34px;
+  height: 3.5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.22);
+  margin: 4px auto 0;
+}
+
+/* Header & Cards */
+.jik-hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 6px;
+}
+
+.jik-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #b7f348;
+  text-decoration: none;
+  padding: 6px 11px;
+  border-radius: 10px;
+  background: rgba(165, 223, 54, 0.11);
+  border: 1px solid rgba(165, 223, 54, 0.24);
+}
+
+.jik-badge {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  padding: 4px 9px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #b7c4ab;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.jik-title-block h1 {
+  font-size: clamp(26px, 6.2vw, 34px);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  margin: 0;
+}
+
+.jik-title-block h1 span {
+  color: #a5df36;
+}
+
+.jik-title-block p {
+  margin: 7px 0 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #a1ad96;
+}
+
+.jik-card {
+  background: rgba(24, 30, 21, 0.76);
+  -webkit-backdrop-filter: saturate(175%) blur(20px);
+  backdrop-filter: saturate(175%) blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.14),
+    0 10px 28px rgba(0, 0, 0, 0.28);
+  border-radius: 20px;
+  padding: 16px;
+  display: grid;
+  gap: 13px;
+}
+
+.jik-card__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.jik-card__head h2 {
+  font-size: 15px;
+  font-weight: 850;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.jik-card__head span {
+  font-size: 11px;
+  font-weight: 700;
+  color: #8fa082;
+}
+
+.jik-hint {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #96a48b;
+  margin: 0;
+}
+
+/* Telemetry Strip */
+.jik-telemetry-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.jik-stat {
+  padding: 10px 11px;
+  border-radius: 13px;
+  background: rgba(11, 14, 10, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.jik-stat small {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #859479;
+}
+
+.jik-stat strong {
+  display: block;
+  margin-top: 3px;
+  font-size: 14px;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+  color: #eef4e7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.jik-stat strong.is-accent {
+  color: #b5f244;
+}
+
+/* Sliders & Toggles */
+.jik-sliders {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.jik-slider-field label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #b7c3ac;
+  margin-bottom: 5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.jik-slider-field input[type="range"] {
+  width: 100%;
+  accent-color: #a5df36;
+  height: 24px;
+  cursor: pointer;
+}
+
+.jik-toggles-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.jik-lab-viewport .jik-chip-toggle {
+  flex: 1 1 140px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: #dce4d3;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.jik-lab-viewport .jik-chip-toggle[aria-pressed="true"] {
+  background: rgba(165, 223, 54, 0.14);
+  border-color: rgba(165, 223, 54, 0.42);
+  color: #eef6e4;
+}
+
+.jik-chip-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #55614c;
+}
+
+.jik-chip-toggle[aria-pressed="true"] .jik-chip-dot {
+  background: #a5df36;
+  box-shadow: 0 0 8px #a5df36;
+}
+
+/* IosSegmented */
+.jik-segmented {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--jik-seg-count, 3), minmax(0, 1fr));
+  padding: 4px;
+  border-radius: 13px;
+  background: rgba(10, 13, 9, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+  touch-action: pan-y;
+  isolation: isolate;
+}
+
+.jik-segmented__thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / var(--jik-seg-count, 3));
+  border-radius: 9.5px;
+  background: linear-gradient(180deg, #2b3623 0%, #20291a 100%);
+  border: 1px solid rgba(178, 238, 68, 0.36);
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.2),
+    0 3px 10px rgba(0, 0, 0, 0.38);
+  z-index: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.jik-lab-viewport .jik-segmented__tab {
+  position: relative;
+  z-index: 1;
+  min-height: 36px;
+  border: 0;
+  background: none;
+  color: #8f9e84;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  padding: 0 6px;
+  white-space: nowrap;
+  transition: color 140ms ease;
+}
+
+.jik-lab-viewport .jik-segmented__tab.is-selected {
+  color: #f4f8ee;
+}
+
+.jik-segmented__badge {
+  font-style: normal;
+  font-size: 9.5px;
+  padding: 1px 4.5px;
+  border-radius: 5px;
+  background: rgba(165, 223, 54, 0.2);
+  color: #bdf54e;
+}
+
+/* IosPressable */
+.jik-btn-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.jik-lab-viewport .jik-pressable {
+  min-height: 48px;
+  padding: 11px 16px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 850;
+  letter-spacing: -0.01em;
+  border: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  will-change: transform;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.jik-lab-viewport .jik-pressable--lime-chamfer {
+  background: linear-gradient(180deg, #b8f14a 0%, #a5df36 100%);
+  color: #11160d;
+  border-radius: 6px;
+  clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.jik-lab-viewport .jik-pressable--lime-chamfer[data-pressed="true"] {
+  filter: brightness(0.95);
+}
+
+.jik-lab-viewport .jik-pressable--glass-squircle {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f3f7ee;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.2);
+}
+
+.jik-lab-viewport .jik-pressable--glass-squircle[data-pressed="true"] {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.jik-lab-viewport .jik-pressable--dark-tactical {
+  width: 100%;
+  background: linear-gradient(180deg, #212a1b 0%, #171e13 100%);
+  color: #c2f854;
+  border-radius: 14px;
+  border: 1px solid rgba(165, 223, 54, 0.35);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.15);
+}
+
+/* Swipe Rows & Push Navigation Stack */
+.jik-nav-stack {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #10150e;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  min-height: 264px;
+}
+
+.jik-nav-stack__root {
+  will-change: transform;
+}
+
+.jik-nav-stack__scrim {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.jik-nav-stack__detail {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: linear-gradient(180deg, #192116 0%, #11160f 100%);
+  padding: 16px 16px 16px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: -14px 0 34px rgba(0, 0, 0, 0.55);
+  transform: translate3d(100%, 0, 0);
+  will-change: transform;
+  touch-action: pan-y;
+}
+
+.jik-nav-stack__edge-pill {
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4.5px;
+  height: 46px;
+  border-radius: 99px;
+  background: rgba(165, 223, 54, 0.45);
+  cursor: ew-resize;
+}
+
+.jik-swipe-row {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.jik-swipe-row:last-child {
+  border-bottom: 0;
+}
+
+.jik-swipe-row__actions {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.jik-lab-viewport .jik-swipe-row__action {
+  border: 0;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 850;
+  cursor: pointer;
+  padding: 0 6px;
+}
+
+.jik-lab-viewport .jik-swipe-row__action--lime {
+  background: #a5df36;
+  color: #11160d;
+}
+
+.jik-lab-viewport .jik-swipe-row__action--danger {
+  background: #e13d48;
+  color: #fff;
+}
+
+.jik-swipe-row__surface {
+  position: relative;
+  z-index: 1;
+  background: #131911;
+  padding: 13px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  will-change: transform;
+  touch-action: pan-y;
+}
+
+.jik-token-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.jik-token-orb {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: rgba(165, 223, 54, 0.14);
+  border: 1px solid rgba(165, 223, 54, 0.32);
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 900;
+  color: #bdf54e;
+}
+
+.jik-token-left strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 850;
+}
+
+.jik-token-left small {
+  font-size: 11.5px;
+  color: #8c9b81;
+}
+
+.jik-token-right {
+  text-align: right;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.jik-token-right strong {
+  display: block;
+  font-size: 14px;
+}
+
+.jik-token-right small {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #80ffba;
+}
+
+.jik-token-right small.is-neg {
+  color: #ff7b82;
+}
+
+.jik-chevron {
+  color: #66755b;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.jik-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.jik-lab-viewport .jik-detail-back {
+  background: rgba(165, 223, 54, 0.12);
+  border: 1px solid rgba(165, 223, 54, 0.28);
+  color: #bdf54e;
+  border-radius: 10px;
+  padding: 6px 11px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.jik-detail-price {
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* UISheetPresentationController Multi-Detent Bottom Sheet */
+.jik-sheet-portal {
+  position: fixed;
+  inset: 0;
+  z-index: 160;
+  pointer-events: auto;
+}
+
+.jik-sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  background: #020402;
+  opacity: 0;
+  will-change: opacity;
+}
+
+.jik-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 115dvh;
+  max-width: 580px;
+  margin-inline: auto;
+  border-radius: 26px 26px 0 0;
+  background: rgba(22, 28, 19, 0.96);
+  -webkit-backdrop-filter: saturate(190%) blur(28px);
+  backdrop-filter: saturate(190%) blur(28px);
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.24),
+    0 -20px 55px rgba(0, 0, 0, 0.72);
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+  transform: translate3d(0, 100%, 0);
+}
+
+.jik-sheet__handle-zone {
+  padding: 10px 18px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  touch-action: none;
+  cursor: grab;
+}
+
+.jik-sheet__grabber {
+  width: 40px;
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.28);
+  margin: 0 auto 12px;
+}
+
+.jik-sheet__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.jik-sheet__header h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: -0.025em;
+}
+
+.jik-sheet__header p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: #95a489;
+}
+
+.jik-sheet__header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.jik-lab-viewport .jik-sheet__detent-pill {
+  flex: none;
+  white-space: nowrap;
+  min-height: 34px;
+  padding: 0 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(165, 223, 54, 0.34);
+  background: rgba(165, 223, 54, 0.12);
+  color: #bdf54e;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.jik-lab-viewport .jik-sheet__close {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.1);
+  color: #dce4d4;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.jik-sheet__scroll {
+  height: calc(88dvh - 82px);
+  padding: 12px 16px calc(36px + env(safe-area-inset-bottom));
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.jik-lab-viewport .jik-sheet-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.jik-lab-viewport .jik-sheet-item:active {
+  background: rgba(165, 223, 54, 0.13);
+}
+
+.jik-showcase-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 12.5px;
+  color: #9aa78f;
+}
+
+.jik-showcase-footer strong {
+  display: block;
+  color: #eef4e7;
+  font-size: 13px;
+  margin-bottom: 2px;
+}
+
+.jik-showcase-footer a {
+  color: #b7ef4d;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.jik-showcase-footer a:hover {
+  text-decoration: underline;
+}
+
+.jik-showcase-gh {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: rgba(165, 223, 54, 0.12);
+  border: 1px solid rgba(165, 223, 54, 0.34);
+  white-space: nowrap;
+}
+
+@media (max-width: 420px) {
+  .jik-btn-grid {
+    grid-template-columns: 1fr;
+  }
+  .jik-sliders {
+    grid-template-columns: 1fr;
+  }
+}
+
